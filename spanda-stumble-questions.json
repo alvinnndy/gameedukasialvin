@@ -1,0 +1,347 @@
+{
+  "game": "SPANDA STUMBLE – COMPUTATIONAL RACE",
+  "school": "SMP Negeri 2 Balikpapan",
+  "subject": "Koding dan Kecerdasan Artifisial",
+  "topic": "Computational Thinking",
+  "total_questions": 20,
+  "zones": [
+    {
+      "zone": 1,
+      "name": "SPEED RUN",
+      "level": "LEVEL 1 – EASY",
+      "questions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "zone": 2,
+      "name": "CRAZY OBSTACLE",
+      "level": "LEVEL 2 – INTERMEDIATE",
+      "questions": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "zone": 3,
+      "name": "PUZZLE CHALLENGE",
+      "level": "LEVEL 3 – ADVANCED",
+      "questions": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "zone": 4,
+      "name": "FINAL RACE",
+      "level": "LEVEL 4 – MASTER CHALLENGE",
+      "questions": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    }
+  ],
+  "scoring": {
+    "correct_base_points": 100,
+    "time_limit_seconds": 15,
+    "wrong_penalty_freeze_seconds": 2,
+    "finish_bonus": 300,
+    "first_place_bonus": 500,
+    "no_fall_bonus": 200
+  },
+  "questions": [
+    {
+      "id": 1,
+      "zone": 1,
+      "level": "LEVEL 1 – EASY",
+      "question": "Apa yang dimaksud dengan Computational Thinking?",
+      "options": {
+        "A": "Kemampuan menghafal rumus.",
+        "B": "Cara berpikir untuk menyelesaikan masalah secara sistematis.",
+        "C": "Kemampuan menggunakan komputer saja.",
+        "D": "Kemampuan bermain game."
+      },
+      "answer": "B",
+      "explanation": "Berpikir komputasional adalah pendekatan sistematis untuk memecahkan masalah."
+    },
+    {
+      "id": 2,
+      "zone": 1,
+      "level": "LEVEL 1 – EASY",
+      "question": "Memecah masalah besar menjadi bagian-bagian kecil disebut ...",
+      "options": {
+        "A": "Abstraction.",
+        "B": "Pattern Recognition.",
+        "C": "Decomposition.",
+        "D": "Simulation."
+      },
+      "answer": "C",
+      "explanation": "Decomposition memecah masalah kompleks menjadi bagian kecil."
+    },
+    {
+      "id": 3,
+      "zone": 1,
+      "level": "LEVEL 1 – EASY",
+      "question": "Mencari kesamaan dari beberapa masalah disebut ...",
+      "options": {
+        "A": "Pattern Recognition.",
+        "B": "Algorithm.",
+        "C": "Decomposition.",
+        "D": "Coding."
+      },
+      "answer": "A",
+      "explanation": "Pattern Recognition menemukan pola atau kesamaan."
+    },
+    {
+      "id": 4,
+      "zone": 1,
+      "level": "LEVEL 1 – EASY",
+      "question": "Mengabaikan informasi yang tidak penting dan fokus pada hal utama disebut ...",
+      "options": {
+        "A": "Debugging.",
+        "B": "Abstraction.",
+        "C": "Iteration.",
+        "D": "Decomposition."
+      },
+      "answer": "B",
+      "explanation": "Abstraction berfokus pada informasi yang relevan."
+    },
+    {
+      "id": 5,
+      "zone": 1,
+      "level": "LEVEL 1 – EASY",
+      "question": "Urutan langkah-langkah untuk menyelesaikan masalah disebut ...",
+      "options": {
+        "A": "Variabel.",
+        "B": "Algoritma.",
+        "C": "Data.",
+        "D": "Jaringan."
+      },
+      "answer": "B",
+      "explanation": "Algoritma adalah urutan langkah penyelesaian masalah."
+    },
+    {
+      "id": 6,
+      "zone": 2,
+      "level": "LEVEL 2 – INTERMEDIATE",
+      "question": "Contoh algoritma dalam kehidupan sehari-hari adalah ...",
+      "options": {
+        "A": "Mengacak buku.",
+        "B": "Langkah membuat mi instan.",
+        "C": "Melihat warna langit.",
+        "D": "Mendengarkan musik."
+      },
+      "answer": "B",
+      "explanation": "Memasak mengikuti langkah-langkah berurutan."
+    },
+    {
+      "id": 7,
+      "zone": 2,
+      "level": "LEVEL 2 – INTERMEDIATE",
+      "question": "Jika sebuah program tidak berjalan sesuai perintah, proses mencari dan memperbaiki kesalahan disebut ...",
+      "options": {
+        "A": "Abstraction.",
+        "B": "Pattern Recognition.",
+        "C": "Debugging.",
+        "D": "Decomposition."
+      },
+      "answer": "C",
+      "explanation": "Debugging menemukan dan memperbaiki kesalahan."
+    },
+    {
+      "id": 8,
+      "zone": 2,
+      "level": "LEVEL 2 – INTERMEDIATE",
+      "question": "Manakah yang merupakan contoh decomposition?",
+      "options": {
+        "A": "Membagi tugas proyek menjadi beberapa bagian.",
+        "B": "Menghapus semua data.",
+        "C": "Mengacak urutan pekerjaan.",
+        "D": "Mengabaikan masalah."
+      },
+      "answer": "A",
+      "explanation": "Pembagian proyek menjadi tugas kecil merupakan decomposition."
+    },
+    {
+      "id": 9,
+      "zone": 2,
+      "level": "LEVEL 2 – INTERMEDIATE",
+      "question": "Mengapa algoritma harus memiliki urutan yang jelas?",
+      "options": {
+        "A": "Agar program menjadi lebih panjang.",
+        "B": "Agar instruksi dapat dijalankan dengan benar.",
+        "C": "Agar komputer menjadi mahal.",
+        "D": "Agar data hilang."
+      },
+      "answer": "B",
+      "explanation": "Urutan yang benar memastikan instruksi berjalan sesuai tujuan."
+    },
+    {
+      "id": 10,
+      "zone": 2,
+      "level": "LEVEL 2 – INTERMEDIATE",
+      "question": "Dalam Computational Thinking, pola berguna untuk ...",
+      "options": {
+        "A": "Memperumit masalah.",
+        "B": "Menemukan kesamaan untuk membantu penyelesaian masalah.",
+        "C": "Menghapus informasi.",
+        "D": "Menghindari logika."
+      },
+      "answer": "B",
+      "explanation": "Pola membantu mengenali kesamaan untuk mencari solusi."
+    },
+    {
+      "id": 11,
+      "zone": 3,
+      "level": "LEVEL 3 – ADVANCED",
+      "question": "Sebuah robot diperintahkan maju 3 langkah, belok kanan, lalu maju 2 langkah. Instruksi tersebut merupakan ...",
+      "options": {
+        "A": "Algoritma.",
+        "B": "Abstraction.",
+        "C": "Data mining.",
+        "D": "Debugging."
+      },
+      "answer": "A",
+      "explanation": "Instruksi gerak robot adalah algoritma."
+    },
+    {
+      "id": 12,
+      "zone": 3,
+      "level": "LEVEL 3 – ADVANCED",
+      "question": "Dalam membuat aplikasi absensi, informasi utama yang diperlukan adalah ...",
+      "options": {
+        "A": "Warna sepatu siswa.",
+        "B": "Nama dan kehadiran siswa.",
+        "C": "Makanan kesukaan siswa.",
+        "D": "Warna dinding kelas."
+      },
+      "answer": "B",
+      "explanation": "Nama dan kehadiran adalah informasi relevan untuk absensi."
+    },
+    {
+      "id": 13,
+      "zone": 3,
+      "level": "LEVEL 3 – ADVANCED",
+      "question": "Jika menemukan kesalahan pada kode program, langkah terbaik adalah ...",
+      "options": {
+        "A": "Menghapus semua kode.",
+        "B": "Membiarkannya.",
+        "C": "Memeriksa dan memperbaiki bagian yang salah.",
+        "D": "Mematikan komputer."
+      },
+      "answer": "C",
+      "explanation": "Kesalahan kode harus diperiksa dan diperbaiki."
+    },
+    {
+      "id": 14,
+      "zone": 3,
+      "level": "LEVEL 3 – ADVANCED",
+      "question": "Ketika beberapa soal matematika memiliki cara penyelesaian serupa, kita sedang menggunakan ...",
+      "options": {
+        "A": "Pattern Recognition.",
+        "B": "Debugging.",
+        "C": "Randomization.",
+        "D": "Abstraction."
+      },
+      "answer": "A",
+      "explanation": "Cara penyelesaian serupa menunjukkan pengenalan pola."
+    },
+    {
+      "id": 15,
+      "zone": 3,
+      "level": "LEVEL 3 – ADVANCED",
+      "question": "Tujuan utama abstraction adalah ...",
+      "options": {
+        "A": "Menambahkan semua detail.",
+        "B": "Memusatkan perhatian pada informasi penting.",
+        "C": "Membuat masalah lebih rumit.",
+        "D": "Menghilangkan solusi."
+      },
+      "answer": "B",
+      "explanation": "Abstraction menyaring informasi yang penting."
+    },
+    {
+      "id": 16,
+      "zone": 4,
+      "level": "LEVEL 4 – MASTER CHALLENGE",
+      "question": "Sebuah masalah membuat website dibagi menjadi desain, coding, dan pengujian. Ini merupakan ...",
+      "options": {
+        "A": "Debugging.",
+        "B": "Decomposition.",
+        "C": "Abstraction.",
+        "D": "Looping."
+      },
+      "answer": "B",
+      "explanation": "Proyek dibagi menjadi beberapa komponen pekerjaan."
+    },
+    {
+      "id": 17,
+      "zone": 4,
+      "level": "LEVEL 4 – MASTER CHALLENGE",
+      "question": "Jika instruksi algoritma tidak lengkap, kemungkinan yang terjadi adalah ...",
+      "options": {
+        "A": "Hasil selalu benar.",
+        "B": "Proses bisa menghasilkan kesalahan.",
+        "C": "Komputer otomatis memperbaiki semuanya.",
+        "D": "Tidak ada pengaruh."
+      },
+      "answer": "B",
+      "explanation": "Instruksi tidak lengkap dapat menyebabkan kesalahan."
+    },
+    {
+      "id": 18,
+      "zone": 4,
+      "level": "LEVEL 4 – MASTER CHALLENGE",
+      "question": "Manakah contoh berpikir logis?",
+      "options": {
+        "A": "Memilih jawaban secara acak.",
+        "B": "Menyimpulkan berdasarkan informasi dan alasan.",
+        "C": "Mengikuti tebakan teman.",
+        "D": "Mengabaikan bukti."
+      },
+      "answer": "B",
+      "explanation": "Berpikir logis menggunakan alasan dan informasi."
+    },
+    {
+      "id": 19,
+      "zone": 4,
+      "level": "LEVEL 4 – MASTER CHALLENGE",
+      "question": "Dalam membuat sistem pemilahan sampah, mengelompokkan sampah berdasarkan jenisnya merupakan contoh ...",
+      "options": {
+        "A": "Pattern Recognition.",
+        "B": "Debugging.",
+        "C": "Randomization.",
+        "D": "Programming Error."
+      },
+      "answer": "A",
+      "explanation": "Mengelompokkan berdasarkan karakteristik adalah pengenalan pola."
+    },
+    {
+      "id": 20,
+      "zone": 4,
+      "level": "LEVEL 4 – MASTER CHALLENGE",
+      "question": "Mengapa Computational Thinking penting dipelajari?",
+      "options": {
+        "A": "Hanya untuk menjadi programmer.",
+        "B": "Membantu menyelesaikan berbagai masalah secara sistematis.",
+        "C": "Hanya untuk bermain komputer.",
+        "D": "Menggantikan semua pelajaran."
+      },
+      "answer": "B",
+      "explanation": "Computational Thinking membantu menyelesaikan masalah secara sistematis."
+    }
+  ]
+}
