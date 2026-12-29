@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPANDA STUMBLE – COMPUTATIONAL RACE (Multiplayer Room)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .lane-track { background: linear-gradient(90deg, #1d4ed8 0%, #7c3aed 33%, #db2777 66%, #eab308 100%); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-white">
+
+  <!-- Banner konfigurasi Firebase -->
+  <div id="config-banner" class="hidden bg-amber-500/20 border-b border-amber-400/50 text-amber-200 text-xs px-4 py-2 text-center">
+    Mode Demo Lokal aktif (belum terhubung ke Firebase Realtime Database). Isi <b>FIREBASE_CONFIG</b> di dalam <code>index.html</code> agar siswa dari perangkat berbeda bisa join 1 room yang sama.
+  </div>
+
+  <!-- HEADER -->
+  <header class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
+    <div>
+      <h1 class="text-xl md:text-2xl font-black tracking-wide text-yellow-400">SPANDA STUMBLE</h1>
+      <p class="text-xs text-blue-200">COMPUTATIONAL RACE • SMP Negeri 2 Balikpapan • Quizizz-Style Multiplayer Room</p>
+    </div>
+    <div id="room-badge" class="hidden items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs">
+      <span>Room:</span>
+      <strong id="header-room-code" class="text-yellow-300 tracking-widest text-sm">------</strong>
+      <button id="btn-copy-header" class="bg-blue-600 hover:bg-blue-500 px-2 py-0.5 rounded font-bold">Copy</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <!-- MENU UTAMA -->
+    <section id="screen-menu" class="max-w-xl mx-auto bg-white/10 border border-white/15 rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="text-center space-y-1">
+        <p class="text-xs uppercase tracking-widest text-yellow-300 font-bold">Think Fast, Run Smart, Be The Champion!</p>
+        <h2 class="text-2xl font-black">Masuk ke Arena Balapan</h2>
+      </div>
+
+      <div>
+        <label class="block text-xs text-blue-200 mb-1">Nama Pemain / Guru</label>
+        <input id="input-name" type="text" maxlength="20" placeholder="Contoh: Budi (8A) / Pak Guru"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-blue-200 mb-1">Pilih Karakter</label>
+          <select id="select-char" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm">
+            <option value="Robot">🤖 Robot</option>
+            <option value="Astronaut">🧑‍🚀 Astronaut</option>
+            <option value="Ninja">🥷 Ninja</option>
+            <option value="Superhero">🦸 Superhero</option>
+            <option value="Alien">👾 Alien</option>
+            <option value="Scientist">🧪 Scientist</option>
+            <option value="Explorer">🧭 Explorer</option>
+            <option value="Student">🎓 Student</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-blue-200 mb-1">Kapasitas Room (Host)</label>
+          <select id="select-max" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-sm">
+            <option value="20" selected>Maks. 20 Pemain</option>
+            <option value="15">Maks. 15 Pemain</option>
+            <option value="10">Maks. 10 Pemain</option>
+            <option value="5">Maks. 5 Pemain</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btn-create-room" class="w-full py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-sm transition">
+        CREATE ROOM (JADI HOST / GURU)
+      </button>
+
+      <div class="pt-2 border-t border-white/10 flex gap-2">
+        <input id="input-room-code" type="text" maxlength="6" placeholder="KODE 6 HURUF"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 uppercase tracking-widest text-center font-bold text-sm" />
+        <button id="btn-join-room" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-black text-sm transition">
+          JOIN ROOM
+        </button>
+      </div>
+
+      <p id="menu-msg" class="text-xs text-rose-300 text-center min-h-[1rem]"></p>
+    </section>
+
+    <!-- LOBBY MULTIPLAYER -->
+    <section id="screen-lobby" class="hidden bg-white/10 border border-white/15 rounded-3xl p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs text-blue-200">KODE ROOM (BAGIKAN KE SISWA)</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="lobby-code" class="text-3xl font-black text-yellow-400 tracking-widest">------</span>
+            <button id="btn-copy-code" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">COPY ROOM CODE</button>
+          </div>
+        </div>
+        <div class="text-right">
+          <span id="lobby-status" class="inline-block px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-bold">Waiting for Players</span>
+          <p id="lobby-count" class="text-sm font-bold mt-1">0 / 20 Pemain</p>
+        </div>
+      </div>
+
+      <div id="lobby-players" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button id="btn-leave-room" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">KELUAR ROOM</button>
+        <div class="flex gap-2">
+          <button id="btn-ready" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black">READY</button>
+          <button id="btn-start-match" class="hidden px-6 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-black">START MATCH</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN -->
+    <div id="countdown-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex flex-col items-center justify-center">
+      <p class="text-sm uppercase tracking-widest text-blue-200 mb-2">Bersiap di Garis Start</p>
+      <div id="countdown-number" class="text-7xl font-black text-yellow-400">3</div>
+    </div>
+
+    <!-- ARENA BALAP & KUIS -->
+    <section id="screen-race" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white/10 border border-white/15 rounded-3xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="race-zone" class="px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-black">ZONE 1 – SPEED RUN</span>
+            <div class="flex gap-3 font-bold">
+              <span id="race-score">Skor: 0</span>
+              <span id="race-progress">Soal: 0/20</span>
+            </div>
+          </div>
+
+          <!-- Lintasan 4 Zona -->
+          <div class="grid grid-cols-4 text-[10px] font-bold text-center text-white/80">
+            <div class="border-r border-white/20 py-1">Z1: Speed Run (1-5)</div>
+            <div class="border-r border-white/20 py-1">Z2: Crazy Obstacle (6-10)</div>
+            <div class="border-r border-white/20 py-1">Z3: Puzzle (11-15)</div>
+            <div class="py-1">Z4: Final Race (16-20)</div>
+          </div>
+          <div id="race-lanes" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Leaderboard Real-Time -->
+        <aside class="bg-white/10 border border-white/15 rounded-3xl p-4 space-y-3">
+          <h3 class="text-sm font-black text-yellow-400">LIVE LEADERBOARD</h3>
+          <div id="live-leaderboard" class="space-y-1.5 text-xs"></div>
+        </aside>
+      </div>
+
+      <!-- Kartu Soal -->
+      <div id="quiz-card" class="bg-indigo-950/90 border-2 border-yellow-400/70 rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span id="q-meta" class="text-yellow-300">SOAL 1/20 • LEVEL 1 – EASY</span>
+          <span id="q-timer" class="px-3 py-1 rounded-full bg-rose-600 text-white">15s</span>
+        </div>
+        <p id="q-text" class="text-base md:text-lg font-bold"></p>
+        <div id="q-options" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <div id="q-feedback" class="text-xs md:text-sm rounded-xl p-3 bg-white/5 hidden"></div>
+      </div>
+    </section>
+
+    <!-- HASIL AKHIR & PODIUM -->
+    <section id="screen-result" class="hidden bg-white/10 border border-white/15 rounded-3xl p-6 space-y-5">
+      <div class="text-center">
+        <p class="text-xs uppercase tracking-widest text-yellow-300 font-bold">Congratulations!</p>
+        <h2 class="text-2xl font-black">Hasil Pertandingan SPANDA STUMBLE</h2>
+      </div>
+
+      <div id="podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center"></div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-white/20 text-blue-200">
+              <th class="py-2 px-2">Rank</th>
+              <th class="py-2 px-2">Nama</th>
+              <th class="py-2 px-2">Karakter</th>
+              <th class="py-2 px-2">Benar</th>
+              <th class="py-2 px-2">Salah</th>
+              <th class="py-2 px-2">Nilai</th>
+              <th class="py-2 px-2">Predikat</th>
+              <th class="py-2 px-2">Skor</th>
+            </tr>
+          </thead>
+          <tbody id="result-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap gap-2 justify-center">
+        <button id="btn-export-csv" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black">DOWNLOAD LAPORAN CSV</button>
+        <button id="btn-view-answers" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-black">VIEW ANSWERS</button>
+        <button id="btn-play-again" class="hidden px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-black">PLAY AGAIN</button>
+        <button onclick="location.reload()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">BACK TO MAIN MENU</button>
+      </div>
+
+      <div id="answers-review" class="hidden space-y-2 max-h-80 overflow-y-auto pt-3 border-t border-white/15 text-xs"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. TEMPEL KONFIGURASI FIREBASE REALTIME DATABASE ANDA DI SINI
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const CHAR_EMOJI = {
+      Robot: "🤖", Astronaut: "🧑‍🚀", Ninja: "🥷", Superhero: "🦸",
+      Alien: "👾", Scientist: "🧪", Explorer: "🧭", Student: "🎓"
+    };
+
+    const QUESTIONS = [
+      { id: 1, zone: 1, level: "LEVEL 1 – EASY", q: "Apa yang dimaksud dengan Computational Thinking?", opt: { A: "Kemampuan menghafal rumus.", B: "Cara berpikir untuk menyelesaikan masalah secara sistematis.", C: "Kemampuan menggunakan komputer saja.", D: "Kemampuan bermain game." }, ans: "B", exp: "Berpikir komputasional adalah pendekatan sistematis untuk memecahkan masalah." },
+      { id: 2, zone: 1, level: "LEVEL 1 – EASY", q: "Memecah masalah besar menjadi bagian-bagian kecil disebut ...", opt: { A: "Abstraction.", B: "Pattern Recognition.", C: "Decomposition.", D: "Simulation." }, ans: "C", exp: "Decomposition memecah masalah kompleks menjadi bagian kecil." },
+      { id: 3, zone: 1, level: "LEVEL 1 – EASY", q: "Mencari kesamaan dari beberapa masalah disebut ...", opt: { A: "Pattern Recognition.", B: "Algorithm.", C: "Decomposition.", D: "Coding." }, ans: "A", exp: "Pattern Recognition menemukan pola atau kesamaan." },
+      { id: 4, zone: 1, level: "LEVEL 1 – EASY", q: "Mengabaikan informasi yang tidak penting dan fokus pada hal utama disebut ...", opt: { A: "Debugging.", B: "Abstraction.", C: "Iteration.", D: "Decomposition." }, ans: "B", exp: "Abstraction berfokus pada informasi yang relevan." },
+      { id: 5, zone: 1, level: "LEVEL 1 – EASY", q: "Urutan langkah-langkah untuk menyelesaikan masalah disebut ...", opt: { A: "Variabel.", B: "Algoritma.", C: "Data.", D: "Jaringan." }, ans: "B", exp: "Algoritma adalah urutan langkah penyelesaian masalah." },
+      { id: 6, zone: 2, level: "LEVEL 2 – INTERMEDIATE", q: "Contoh algoritma dalam kehidupan sehari-hari adalah ...", opt: { A: "Mengacak buku.", B: "Langkah membuat mi instan.", C: "Melihat warna langit.", D: "Mendengarkan musik." }, ans: "B", exp: "Memasak mengikuti langkah-langkah berurutan." },
+      { id: 7, zone: 2, level: "LEVEL 2 – INTERMEDIATE", q: "Jika sebuah program tidak berjalan sesuai perintah, proses mencari dan memperbaiki kesalahan disebut ...", opt: { A: "Abstraction.", B: "Pattern Recognition.", C: "Debugging.", D: "Decomposition." }, ans: "C", exp: "Debugging menemukan dan memperbaiki kesalahan." },
+      { id: 8, zone: 2, level: "LEVEL 2 – INTERMEDIATE", q: "Manakah yang merupakan contoh decomposition?", opt: { A: "Membagi tugas proyek menjadi beberapa bagian.", B: "Menghapus semua data.", C: "Mengacak urutan pekerjaan.", D: "Mengabaikan masalah." }, ans: "A", exp: "Pembagian proyek menjadi tugas kecil merupakan decomposition." },
+      { id: 9, zone: 2, level: "LEVEL 2 – INTERMEDIATE", q: "Mengapa algoritma harus memiliki urutan yang jelas?", opt: { A: "Agar program menjadi lebih panjang.", B: "Agar instruksi dapat dijalankan dengan benar.", C: "Agar komputer menjadi mahal.", D: "Agar data hilang." }, ans: "B", exp: "Urutan yang benar memastikan instruksi berjalan sesuai tujuan." },
+      { id: 10, zone: 2, level: "LEVEL 2 – INTERMEDIATE", q: "Dalam Computational Thinking, pola berguna untuk ...", opt: { A: "Memperumit masalah.", B: "Menemukan kesamaan untuk membantu penyelesaian masalah.", C: "Menghapus informasi.", D: "Menghindari logika." }, ans: "B", exp: "Pola membantu mengenali kesamaan untuk mencari solusi." },
+      { id: 11, zone: 3, level: "LEVEL 3 – ADVANCED", q: "Sebuah robot diperintahkan maju 3 langkah, belok kanan, lalu maju 2 langkah. Instruksi tersebut merupakan ...", opt: { A: "Algoritma.", B: "Abstraction.", C: "Data mining.", D: "Debugging." }, ans: "A", exp: "Instruksi gerak robot adalah algoritma." },
+      { id: 12, zone: 3, level: "LEVEL 3 – ADVANCED", q: "Dalam membuat aplikasi absensi, informasi utama yang diperlukan adalah ...", opt: { A: "Warna sepatu siswa.", B: "Nama dan kehadiran siswa.", C: "Makanan kesukaan siswa.", D: "Warna dinding kelas." }, ans: "B", exp: "Nama dan kehadiran adalah informasi relevan untuk absensi." },
+      { id: 13, zone: 3, level: "LEVEL 3 – ADVANCED", q: "Jika menemukan kesalahan pada kode program, langkah terbaik adalah ...", opt: { A: "Menghapus semua kode.", B: "Membiarkannya.", C: "Memeriksa dan memperbaiki bagian yang salah.", D: "Mematikan komputer." }, ans: "C", exp: "Kesalahan kode harus diperiksa dan diperbaiki." },
+      { id: 14, zone: 3, level: "LEVEL 3 – ADVANCED", q: "Ketika beberapa soal matematika memiliki cara penyelesaian serupa, kita sedang menggunakan ...", opt: { A: "Pattern Recognition.", B: "Debugging.", C: "Randomization.", D: "Abstraction." }, ans: "A", exp: "Cara penyelesaian serupa menunjukkan pengenalan pola." },
+      { id: 15, zone: 3, level: "LEVEL 3 – ADVANCED", q: "Tujuan utama abstraction adalah ...", opt: { A: "Menambahkan semua detail.", B: "Memusatkan perhatian pada informasi penting.", C: "Membuat masalah lebih rumit.", D: "Menghilangkan solusi." }, ans: "B", exp: "Abstraction menyaring informasi yang penting." },
+      { id: 16, zone: 4, level: "LEVEL 4 – MASTER CHALLENGE", q: "Sebuah masalah membuat website dibagi menjadi desain, coding, dan pengujian. Ini merupakan ...", opt: { A: "Debugging.", B: "Decomposition.", C: "Abstraction.", D: "Looping." }, ans: "B", exp: "Proyek dibagi menjadi beberapa komponen pekerjaan." },
+      { id: 17, zone: 4, level: "LEVEL 4 – MASTER CHALLENGE", q: "Jika instruksi algoritma tidak lengkap, kemungkinan yang terjadi adalah ...", opt: { A: "Hasil selalu benar.", B: "Proses bisa menghasilkan kesalahan.", C: "Komputer otomatis memperbaiki semuanya.", D: "Tidak ada pengaruh." }, ans: "B", exp: "Instruksi tidak lengkap dapat menyebabkan kesalahan." },
+      { id: 18, zone: 4, level: "LEVEL 4 – MASTER CHALLENGE", q: "Manakah contoh berpikir logis?", opt: { A: "Memilih jawaban secara acak.", B: "Menyimpulkan berdasarkan informasi dan alasan.", C: "Mengikuti tebakan teman.", D: "Mengabaikan bukti." }, ans: "B", exp: "Berpikir logis menggunakan alasan dan informasi." },
+      { id: 19, zone: 4, level: "LEVEL 4 – MASTER CHALLENGE", q: "Dalam membuat sistem pemilahan sampah, mengelompokkan sampah berdasarkan jenisnya merupakan contoh ...", opt: { A: "Pattern Recognition.", B: "Debugging.", C: "Randomization.", D: "Programming Error." }, ans: "A", exp: "Mengelompokkan berdasarkan karakteristik adalah pengenalan pola." },
+      { id: 20, zone: 4, level: "LEVEL 4 – MASTER CHALLENGE", q: "Mengapa Computational Thinking penting dipelajari?", opt: { A: "Hanya untuk menjadi programmer.", B: "Membantu menyelesaikan berbagai masalah secara sistematis.", C: "Hanya untuk bermain komputer.", D: "Menggantikan semua pelajaran." }, ans: "B", exp: "Computational Thinking membantu menyelesaikan masalah secara sistematis." }
+    ];
+
+    const hasFirebase = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+    let db = null;
+    let demoRooms = {};
+    let demoListeners = {};
+
+    if (hasFirebase) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      firebase.auth().signInAnonymously().catch(() => {});
+      db = firebase.database();
+    } else {
+      document.getElementById("config-banner").classList.remove("hidden");
+    }
+
+    let state = {
+      roomCode: "",
+      playerId: "p_" + Math.random().toString(36).slice(2, 9),
+      name: "",
+      character: "Robot",
+      isHost: false,
+      players: {},
+      roomMeta: null,
+      qIndex: 0,
+      score: 0,
+      correct: 0,
+      wrong: 0,
+      falls: 0,
+      finished: false,
+      startTime: 0,
+      timerId: null,
+      qStartTime: 0,
+      answeredCurrent: false,
+      answersLog: [],
+      countdownStarted: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const zoneName = (z) => ["", "ZONE 1 – SPEED RUN", "ZONE 2 – CRAZY OBSTACLE", "ZONE 3 – PUZZLE CHALLENGE", "ZONE 4 – FINAL RACE"][z] || "ZONE 1";
+    const predicate = (n) => n >= 90 ? "Computational Master" : n >= 80 ? "Logic Expert" : n >= 70 ? "Smart Thinker" : n >= 60 ? "Problem Solver" : "Keep Learning";
+
+    function showScreen(id) {
+      ["screen-menu", "screen-lobby", "screen-race", "screen-result"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+    }
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function emitDemo(code) {
+      (demoListeners[code] || []).forEach((fn) => fn(demoRooms[code]));
+    }
+
+    async function setRoomData(code, path, val) {
+      if (hasFirebase) {
+        await db.ref(`rooms/${code}/${path}`).set(val);
+      } else {
+        const parts = path.split("/");
+        let cur = demoRooms[code];
+        for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]] = cur[parts[i]] || {};
+        cur[parts[parts.length - 1]] = val;
+        emitDemo(code);
+      }
+    }
+
+    async function updatePlayer(code, pid, patch) {
+      if (hasFirebase) {
+        await db.ref(`rooms/${code}/players/${pid}`).update(patch);
+      } else {
+        demoRooms[code].players[pid] = { ...(demoRooms[code].players[pid] || {}), ...patch };
+        emitDemo(code);
+      }
+    }
+
+    function listenRoom(code, cb) {
+      if (hasFirebase) {
+        db.ref(`rooms/${code}`).on("value", (snap) => cb(snap.val()));
+      } else {
+        demoListeners[code] = demoListeners[code] || [];
+        demoListeners[code].push(cb);
+        cb(demoRooms[code]);
+      }
+    }
+
+    async function createRoom() {
+      const name = $("input-name").value.trim() || "Guru Host";
+      const character = $("select-char").value;
+      const maxPlayers = Number($("select-max").value) || 20;
+      const code = genCode();
+
+      state.name = name;
+      state.character = character;
+      state.roomCode = code;
+      state.isHost = true;
+
+      const roomObj = {
+        code,
+        hostId: state.playerId,
+        maxPlayers,
+        status: "Waiting for Players",
+        countdown: 0,
+        players: {
+          [state.playerId]: {
+            id: state.playerId, name, character, isHost: true, isReady: true,
+            progress: 0, zone: 1, score: 0, correct: 0, wrong: 0, finished: false, finishTimeMs: 0
+          }
+        }
+      };
+
+      if (hasFirebase) {
+        await db.ref(`rooms/${code}`).set(roomObj);
+      } else {
+        demoRooms[code] = roomObj;
+      }
+
+      enterLobby(code);
+    }
+
+    async function joinRoom() {
+      const code = $("input-room-code").value.trim().toUpperCase();
+      const name = $("input-name").value.trim() || "Siswa";
+      const character = $("select-char").value;
+      if (code.length !== 6) {
+        $("menu-msg").textContent = "Masukkan kode room 6 karakter.";
+        return;
+      }
+
+      let roomObj = null;
+      if (hasFirebase) {
+        const snap = await db.ref(`rooms/${code}`).get();
+        roomObj = snap.val();
+      } else {
+        roomObj = demoRooms[code];
+      }
+
+      if (!roomObj) {
+        $("menu-msg").textContent = "Kode room tidak ditemukan.";
+        return;
+      }
+      const count = Object.keys(roomObj.players || {}).length;
+      if (count >= (roomObj.maxPlayers || 20)) {
+        $("menu-msg").textContent = "Room sudah penuh.";
+        return;
+      }
+
+      state.name = name;
+      state.character = character;
+      state.roomCode = code;
+      state.isHost = false;
+
+      await updatePlayer(code, state.playerId, {
+        id: state.playerId, name, character, isHost: false, isReady: false,
+        progress: 0, zone: 1, score: 0, correct: 0, wrong: 0, finished: false, finishTimeMs: 0
+      });
+
+      enterLobby(code);
+    }
+
+    function enterLobby(code) {
+      $("room-badge").classList.remove("hidden");
+      $("room-badge").classList.add("flex");
+      $("header-room-code").textContent = code;
+      $("lobby-code").textContent = code;
+      showScreen("screen-lobby");
+
+      listenRoom(code, (roomObj) => {
+        if (!roomObj) return;
+        state.roomMeta = roomObj;
+        state.players = roomObj.players || {};
+        const me = state.players[state.playerId];
+        if (me) state.isHost = Boolean(me.isHost);
+
+        renderLobby(roomObj);
+        if (roomObj.status === "Starting Countdown" && !state.countdownStarted) {
+          runCountdown();
+        }
+        if (roomObj.status === "Match in Progress") {
+          $("countdown-overlay").classList.add("hidden");
+          showScreen("screen-race");
+          renderRace();
+          if (state.qIndex === 0 && !state.startTime) {
+            state.startTime = Date.now();
+            loadQuestion(0);
+          }
+        }
+        if (roomObj.status === "Match Finished") {
+          clearInterval(state.timerId);
+          renderResults();
+        }
+      });
+    }
+
+    function renderLobby(roomObj) {
+      const list = Object.values(roomObj.players || {});
+      const maxP = roomObj.maxPlayers || 20;
+      $("lobby-count").textContent = `${list.length} / ${maxP} Pemain`;
+      $("lobby-status").textContent = list.length < 2 && roomObj.status === "Waiting for Players"
+        ? "Waiting for Players (min. 2)"
+        : roomObj.status;
+
+      $("btn-start-match").classList.toggle("hidden", !state.isHost);
+      $("btn-start-match").disabled = list.length < 2;
+      $("btn-play-again").classList.toggle("hidden", !state.isHost);
+
+      $("lobby-players").innerHTML = list.map((p) => `
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold">${CHAR_EMOJI[p.character] || "🎓"} ${escapeHtml(p.name)}</p>
+            <p class="text-[11px] text-white/60">${p.character} ${p.isHost ? "• HOST" : ""}</p>
+          </div>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.isReady ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">
+            ${p.isReady ? "READY" : "WAIT"}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    function runCountdown() {
+      state.countdownStarted = true;
+      $("countdown-overlay").classList.remove("hidden");
+      let n = 3;
+      $("countdown-number").textContent = n;
+      const iv = setInterval(async () => {
+        n -= 1;
+        if (n > 0) {
+          $("countdown-number").textContent = n;
+        } else if (n === 0) {
+          $("countdown-number").textContent = "GO!";
+        } else {
+          clearInterval(iv);
+          if (state.isHost) {
+            await setRoomData(state.roomCode, "status", "Match in Progress");
+          }
+        }
+      }, 800);
+    }
+
+    function renderRace() {
+      const list = Object.values(state.players || {}).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (a.finished && b.finished) return a.finishTimeMs - b.finishTimeMs;
+        return b.progress - a.progress;
+      });
+
+      $("live-leaderboard").innerHTML = list.map((p, idx) => `
+        <div class="flex items-center justify-between bg-slate-900/80 px-2.5 py-1.5 rounded-xl">
+          <span><b>#${idx + 1}</b> ${escapeHtml(p.name)}</span>
+          <span class="text-yellow-300 font-black">${p.score}pt</span>
+        </div>
+      `).join("");
+
+      $("race-lanes").innerHTML = list.map((p) => {
+        const pct = Math.min(100, Math.round((p.progress / 20) * 100));
+        return `
+          <div class="relative h-9 rounded-xl lane-track overflow-hidden flex items-center px-2 border border-white/15">
+            <div class="absolute inset-0 bg-slate-950/45"></div>
+            <div class="relative z-10 flex items-center gap-1.5 transition-all duration-300" style="margin-left: calc(${pct}% - 24px)">
+              <span class="text-lg">${CHAR_EMOJI[p.character] || "🎓"}</span>
+              <span class="text-[10px] font-bold bg-black/60 px-1.5 py-0.5 rounded whitespace-nowrap">${escapeHtml(p.name)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const me = state.players[state.playerId];
+      if (me) {
+        $("race-zone").textContent = zoneName(me.zone || 1);
+        $("race-score").textContent = `Skor: ${me.score}`;
+        $("race-progress").textContent = `Soal: ${me.progress}/20`;
+      }
+    }
+
+    function loadQuestion(idx) {
+      if (idx >= QUESTIONS.length) {
+        finishPlayer();
+        return;
+      }
+      state.qIndex = idx;
+      state.answeredCurrent = false;
+      state.qStartTime = Date.now();
+      const item = QUESTIONS[idx];
+
+      $("q-meta").textContent = `SOAL ${idx + 1}/20 • ${item.level}`;
+      $("q-text").textContent = item.q;
+      $("q-feedback").classList.add("hidden");
+
+      $("q-options").innerHTML = ["A", "B", "C", "D"].map((k) => `
+        <button data-choice="${k}" class="q-opt text-left px-4 py-3 rounded-xl bg-white/10 hover:bg-yellow-400 hover:text-slate-950 font-semibold text-sm transition">
+          <span class="font-black mr-2">${k}.</span>${item.opt[k]}
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".q-opt").forEach((btn) => {
+        btn.onclick = () => submitAnswer(btn.dataset.choice);
+      });
+
+      let left = 15;
+      $("q-timer").textContent = `${left}s`;
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        left -= 1;
+        $("q-timer").textContent = `${Math.max(0, left)}s`;
+        if (left <= 0) {
+          clearInterval(state.timerId);
+          submitAnswer(null);
+        }
+      }, 1000);
+    }
+
+    async function submitAnswer(choice) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      clearInterval(state.timerId);
+      document.querySelectorAll(".q-opt").forEach((b) => (b.disabled = true));
+
+      const item = QUESTIONS[state.qIndex];
+      const elapsedSec = (Date.now() - state.qStartTime) / 1000;
+      const isCorrect = choice === item.ans;
+
+      let gained = 0;
+      if (isCorrect) {
+        const bonus = Math.max(0, Math.round((15 - Math.min(15, elapsedSec)) * 4));
+        gained = 100 + bonus;
+        state.score += gained;
+        state.correct += 1;
+      } else {
+        state.wrong += 1;
+        state.falls += 1;
+      }
+
+      state.answersLog.push({
+        id: item.id, q: item.q, choice: choice || "TIMEOUT", ans: item.ans, correct: isCorrect, exp: item.exp
+      });
+
+      const nextProgress = state.qIndex + 1;
+      const nextZone = Math.min(4, Math.floor((nextProgress - 1) / 5) + 1);
+
+      $("q-feedback").classList.remove("hidden");
+      $("q-feedback").innerHTML = isCorrect
+        ? `<span class="text-emerald-300 font-black">Benar! +${gained} poin</span> — ${item.exp}`
+        : `<span class="text-rose-300 font-black">Salah / Waktu Habis (Kunci: ${item.ans}). Jeda 2 detik...</span> — ${item.exp}`;
+
+      await updatePlayer(state.roomCode, state.playerId, {
+        progress: nextProgress,
+        zone: nextZone,
+        score: state.score,
+        correct: state.correct,
+        wrong: state.wrong
+      });
+
+      const delay = isCorrect ? 1300 : 2000;
+      setTimeout(() => loadQuestion(state.qIndex + 1), delay);
+    }
+
+    async function finishPlayer() {
+      if (state.finished) return;
+      state.finished = true;
+      const finishTimeMs = Date.now() - state.startTime;
+      let bonus = 300;
+      if (state.falls === 0) bonus += 200;
+      const alreadyFinished = Object.values(state.players || {}).filter((p) => p.finished).length;
+      if (alreadyFinished === 0) bonus += 500;
+      state.score += bonus;
+
+      await updatePlayer(state.roomCode, state.playerId, {
+        finished: true,
+        finishTimeMs,
+        score: state.score
+      });
+
+      const updated = Object.values(state.players || {});
+      if (state.isHost || updated.every((p) => p.finished || p.id === state.playerId)) {
+        await setRoomData(state.roomCode, "status", "Match Finished");
+      }
+      renderResults();
+    }
+
+    function renderResults() {
+      showScreen("screen-result");
+      const list = Object.values(state.players || {}).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (a.finishTimeMs || 9e9) - (b.finishTimeMs || 9e9);
+      });
+
+      const medals = ["🥇 Juara 1", "🥈 Juara 2", "🥉 Juara 3"];
+      $("podium-grid").innerHTML = list.slice(0, 3).map((p, i) => `
+        <div class="bg-slate-900/90 border border-yellow-400/40 rounded-2xl p-4">
+          <p class="text-sm font-black text-yellow-300">${medals[i]}</p>
+          <p class="text-lg font-black mt-1">${CHAR_EMOJI[p.character] || "🎓"} ${escapeHtml(p.name)}</p>
+          <p class="text-xs text-white/70">${p.score} Poin • Nilai ${Math.round((p.correct / 20) * 100)}</p>
+        </div>
+      `).join("");
+
+      $("result-tbody").innerHTML = list.map((p, i) => {
+        const nilai = Math.round((p.correct / 20) * 100);
+        return `
+          <tr class="border-b border-white/10">
+            <td class="py-2 px-2 font-black">#${i + 1}</td>
+            <td class="py-2 px-2 font-bold">${escapeHtml(p.name)}</td>
+            <td class="py-2 px-2">${p.character}</td>
+            <td class="py-2 px-2 text-emerald-300">${p.correct}</td>
+            <td class="py-2 px-2 text-rose-300">${p.wrong}</td>
+            <td class="py-2 px-2 font-bold">${nilai}</td>
+            <td class="py-2 px-2">${predicate(nilai)}</td>
+            <td class="py-2 px-2 text-yellow-300 font-black">${p.score}</td>
+          </tr>
+        `;
+      }).join("");
+
+      window.__spandaResults = list;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    $("btn-create-room").onclick = createRoom;
+    $("btn-join-room").onclick = joinRoom;
+    $("btn-copy-code").onclick = () => navigator.clipboard?.writeText(state.roomCode);
+    $("btn-copy-header").onclick = () => navigator.clipboard?.writeText(state.roomCode);
+    $("btn-ready").onclick = () => updatePlayer(state.roomCode, state.playerId, { isReady: true });
+    $("btn-start-match").onclick = async () => {
+      if (Object.keys(state.players || {}).length < 2) {
+        alert("Minimal 2 pemain untuk memulai pertandingan.");
+        return;
+      }
+      await setRoomData(state.roomCode, "status", "Starting Countdown");
+    };
+    $("btn-play-again").onclick = async () => {
+      state.qIndex = 0; state.score = 0; state.correct = 0; state.wrong = 0; state.falls = 0;
+      state.finished = false; state.startTime = 0; state.answersLog = []; state.countdownStarted = false;
+      for (const pid of Object.keys(state.players || {})) {
+        await updatePlayer(state.roomCode, pid, {
+          progress: 0, zone: 1, score: 0, correct: 0, wrong: 0, finished: false, finishTimeMs: 0, isReady: false
+        });
+      }
+      await setRoomData(state.roomCode, "status", "Waiting for Players");
+      showScreen("screen-lobby");
+    };
+    $("btn-view-answers").onclick = () => {
+      const box = $("answers-review");
+      box.classList.toggle("hidden");
+      box.innerHTML = state.answersLog.map((a) => `
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-white/10">
+          <p class="font-bold">${a.id}. ${a.q}</p>
+          <p class="${a.correct ? "text-emerald-300" : "text-rose-300"}">Jawaban Anda: ${a.choice} | Kunci: ${a.ans}</p>
+          <p class="text-white/70">${a.exp}</p>
+        </div>
+      `).join("");
+    };
+    $("btn-export-csv").onclick = () => {
+      const rows = [["Rank", "Nama", "Karakter", "Benar", "Salah", "Nilai", "Predikat", "Skor"]];
+      (window.__spandaResults || []).forEach((p, i) => {
+        const nilai = Math.round((p.correct / 20) * 100);
+        rows.push([i + 1, p.name, p.character, p.correct, p.wrong, nilai, predicate(nilai), p.score]);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `spanda-stumble-${state.roomCode || "hasil"}.csv`;
+      a.click();
+    };
+  </script>
+</body>
+</html>
